@@ -611,6 +611,26 @@ const App = () => {
   const onSelectChange = (newSelectedRowKeys) => {
     setSelectedRowKeys(newSelectedRowKeys);
   };
+
+  /* Bulk actions live in the checkbox dropdown beside the table header. Antd
+   * only renders a custom selection entry when it has `text` — the old delete
+   * entry had none, so the menu opened but "批量删除" was invisible. Delete by
+   * row identity (not the shared hud icon), then clear the selection so stale
+   * keys can't be acted on twice. `keys` comes from antd's onSelect callback;
+   * the state fallback keeps older antd versions working too. */
+  const batchDelete = (keys) => {
+    const doomed = new Set(keys);
+    setData(rows.filter((item) => !doomed.has(rowId(item))));
+    setSelectedRowKeys([]);
+    if (keys.length > 0) {
+      message.open({
+        type: "success",
+        content: t("batch.deleted", { num: keys.length }),
+        duration: 3,
+      });
+    }
+  };
+
   const rowSelection = {
     selectedRowKeys,
     onChange: onSelectChange,
@@ -620,20 +640,12 @@ const App = () => {
       Table.SELECTION_NONE,
       {
         key: "delete",
-        onSelect: () => {
-          //console.log("orgin data:", data);
-          //console.log("rows to del:", selectedRowKeys);
-          const doomed = new Set(selectedRowKeys);
-          const newData = rows.filter((item) => !doomed.has(rowId(item)));
-          setData(newData);
-          if (selectedRowKeys.join().length > 0)
-            message.open({
-              type: "success",
-              content: t("delete") + " " + selectedRowKeys.join(),
-              duration: 3,
-            });
-          setSelectedRowKeys([]);
-        },
+        text: (
+          <span>
+            <DeleteOutlined /> {t("batch.delete")}
+          </span>
+        ),
+        onSelect: (keys) => batchDelete(keys?.length ? keys : selectedRowKeys),
       },
     ],
   };

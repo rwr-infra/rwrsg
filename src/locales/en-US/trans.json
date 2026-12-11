@@ -16,6 +16,10 @@
   "siteCount": "Have Been Viewed in the Past",
   "pageCount": "This Page Has Been Seen Times",
   "delete": "Delete",
+  "batch": {
+    "delete": "Delete selected",
+    "deleted": "Deleted {{num}} item(s)"
+  },
   "add": "Add",
   "unset": "Unset",
   "price": "Price",
