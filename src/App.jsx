@@ -200,6 +200,14 @@ const DragHandle = () => {
 };
 
 const DRow = (props) => {
+  /* Antd renders its "暂无数据" placeholder through this same row component,
+   * but that row has no `data-row-key` — so `id` is undefined. dnd-kit's idle
+   * active id is undefined too, which makes the placeholder look like the
+   * dragged row and inherit the 9999 z-index meant for a real drag. That floats
+   * the empty state over the item-picker modal (whose mask is only z-index
+   * 1000). Give the placeholder a real id and keep drag styling on data rows
+   * only. */
+  const rowKey = props["data-row-key"];
   const {
     attributes,
     listeners,
@@ -208,12 +216,14 @@ const DRow = (props) => {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: props["data-row-key"] });
+  } = useSortable({ id: rowKey ?? "__rwrsg_placeholder__" });
   const style = {
     ...props.style,
     transform: CSS.Translate.toString(transform),
     transition,
-    ...(isDragging ? { position: "relative", zIndex: 9999 } : {}),
+    ...(isDragging && rowKey != null
+      ? { position: "relative", zIndex: 9999 }
+      : {}),
   };
   const contextValue = useMemo(
     () => ({ setActivatorNodeRef, listeners }),
